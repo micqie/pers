@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PERS Driving School - Safe Roads for All!</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-circle">PERS</div>
+            <div class="logo-text">PERS</div>
+        </div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact Us</a>
+            <a href="#" class="get-started-btn" onclick="openModal('loginModal'); return false;">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="hero-content">
+            <h1>PERS</h1>
+            <h2>Driving School</h2>
+            <p>safe roads for all!</p>
+        </div>
+        <div class="hero-image">
+            <!-- Placeholder for illustration - you can add an image here -->
+            <div style="width: 300px; height: 300px; background: rgba(251, 191, 36, 0.2); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 100px;">
+                🚗
+            </div>
+        </div>
+    </section>
+
+    <!-- Opening Hours Section -->
+    <section class="opening-hours">
+        <h3>OPENING HOURS</h3>
+        <p>MONDAY - SATURDAY</p>
+        <p>8AM - 5PM</p>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer" id="contact">
+        <div class="footer-section">
+            <h4>PERS driving school</h4>
+            <p>safe roads for all!</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <a href="#home">Home</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact Us</a>
+        </div>
+        <div class="footer-section">
+            <h4>Contact Info</h4>
+            <p>📍 JP Laurel Bldg, Brgy. 2, Pobloyon-Rhyte St., Cagayan de Oro City</p>
+            <p>📞 0906 844 9990</p>
+            <p>✉️ persds2022@gmail.com</p>
+        </div>
+        <div class="footer-section">
+            <h4>FOLLOW US:</h4>
+            <div class="social-icons">
+                <a href="#" title="Facebook">f</a>
+                <a href="#" title="Twitter">t</a>
+                <a href="#" title="Instagram">i</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="copyright">
+        (2023) PERS driving school. All rights reserved.
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <input type="email" id="log_email" placeholder="Email" required>
+                <input type="password" id="log_pass" placeholder="Password" required>
+                <button type="submit">Login</button>
+                <p id="log_msg" class="message"></p>
+                <p>Don't have an account? <a href="#" onclick="switchToRegister(); return false;">Register here.</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+            <h2>Register</h2>
+            <form id="registerForm">
+                <input type="text" id="reg_user" placeholder="Full Name" required>
+                <input type="email" id="reg_email" placeholder="Email" required>
+                <input type="password" id="reg_pass" placeholder="Password" required>
+                <input type="password" id="reg_confirm_pass" placeholder="Confirm Password" required>
+                <button type="submit">Register</button>
+                <p id="reg_msg" class="message"></p>
+                <p>Already have an account? <a href="#" onclick="switchToLogin(); return false;">Login here.</a></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

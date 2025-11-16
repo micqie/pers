@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .welcome {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .info p {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        .status-approved {
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Student Dashboard</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="card">
+            <h2>Welcome!</h2>
+            <div class="welcome" id="welcomeMessage">Loading...</div>
+            <div class="info">
+                <p><strong>Username:</strong> <span id="studentUsername"></span></p>
+                <p><strong>Email:</strong> <span id="studentEmail"></span></p>
+                <p><strong>Status:</strong> <span class="status-approved">Approved ✓</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseApi = sessionStorage.getItem("baseAPIUrl") || "http://localhost/pers/api/users.php";
+
+        window.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+        });
+
+        function checkSession() {
+            axios.post(baseApi, { action: "check_session" })
+                .then(res => {
+                    if (res.data.status === "success" && res.data.user.role_name === "student") {
+                        const user = res.data.user;
+                        document.getElementById("studentUsername").textContent = user.username;
+                        document.getElementById("studentEmail").textContent = user.email || "N/A";
+                        document.getElementById("welcomeMessage").textContent = `Welcome, ${user.username}!`;
+                    } else {
+                        window.location.href = "index.html";
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    window.location.href = "index.html";
+                });
+        }
+
+        function logout() {
+            axios.post(baseApi, { action: "logout" })
+                .then(() => {
+                    window.location.href = "index.html";
+                })
+                .catch(err => {
+                    console.error(err);
+                    window.location.href = "index.html";
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard - Student Approvals</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info span {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .pending-count {
+            display: inline-block;
+            background: #ffc107;
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .refresh-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            float: right;
+            transition: background 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: #218838;
+        }
+
+        .student-list {
+            margin-top: 20px;
+        }
+
+        .student-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .student-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .student-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+
+        .payment-status.paid {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .payment-status.unpaid {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .payment-status.pending {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .student-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .student-actions {
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .student-actions .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Manager Dashboard</h1>
+            <div class="user-info">
+                <span id="managerName">Loading...</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>
+                        Pending Student Approvals
+                        <span class="pending-count" id="pendingCount">0</span>
+                    </h2>
+                    <button class="refresh-btn" onclick="loadPendingStudents()">Refresh</button>
+                </div>
+
+                <div id="message" class="message"></div>
+
+                <div id="loading" class="loading" style="display: none;">
+                    Loading pending students...
+                </div>
+
+                <div id="studentList" class="student-list">
+                    <!-- Student items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseApi = sessionStorage.getItem("baseAPIUrl") || "http://localhost/pers/api/users.php";
+
+        // Check session on load
+        window.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+            loadPendingStudents();
+        });
+
+        function checkSession() {
+            axios.post(baseApi, { action: "check_session" })
+                .then(res => {
+                    if (res.data.status === "success" && res.data.user.role_name === "manager") {
+                        document.getElementById("managerName").textContent = res.data.user.username;
+                    } else {
+                        window.location.href = "index.html";
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    window.location.href = "index.html";
+                });
+        }
+
+        function loadPendingStudents() {
+            document.getElementById("loading").style.display = "block";
+            document.getElementById("studentList").innerHTML = "";
+
+            axios.post(baseApi, { action: "get_pending_students" })
+                .then(res => {
+                    document.getElementById("loading").style.display = "none";
+
+                    if (res.data.status === "success") {
+                        const students = res.data.students || [];
+                        document.getElementById("pendingCount").textContent = students.length;
+
+                        if (students.length === 0) {
+                            document.getElementById("studentList").innerHTML =
+                                '<div class="empty-state"><p>No pending student registrations</p></div>';
+                        } else {
+                            let html = "";
+                            students.forEach(student => {
+                                const date = new Date(student.created_at);
+                                const formattedDate = date.toLocaleDateString() + " " + date.toLocaleTimeString();
+
+                                const paymentStatus = student.payment_status || 'unpaid';
+                                const statusClass = paymentStatus.toLowerCase();
+                                const statusDisplay = paymentStatus.charAt(0).toUpperCase() + paymentStatus.slice(1);
+
+                                html += `
+                                    <div class="student-item">
+                                        <div class="student-info">
+                                            <h3>${escapeHtml(student.username)} <span class="payment-status ${statusClass}">${statusDisplay}</span></h3>
+                                            <p><strong>Email:</strong> ${escapeHtml(student.email)}</p>
+                                            <p><strong>Registered:</strong> ${formattedDate}</p>
+                                            <p><strong>Payment Status:</strong> <span class="payment-status ${statusClass}">${statusDisplay}</span></p>
+                                        </div>
+                                        <div class="student-actions">
+                                            <button class="btn btn-approve" onclick="approveStudent(${student.id}, '${escapeHtml(student.username)}')">
+                                                Approve
+                                            </button>
+                                            <button class="btn btn-reject" onclick="rejectStudent(${student.id}, '${escapeHtml(student.username)}')">
+                                                Reject
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            document.getElementById("studentList").innerHTML = html;
+                        }
+                    } else {
+                        showMessage("Error loading students: " + res.data.message, "error");
+                    }
+                })
+                .catch(err => {
+                    document.getElementById("loading").style.display = "none";
+                    console.error(err);
+                    showMessage("Failed to load pending students", "error");
+                });
+        }
+
+        function approveStudent(studentId, username) {
+            if (!confirm(`Approve student "${username}"? This will allow them to access the system.`)) {
+                return;
+            }
+
+            axios.post(baseApi, { action: "approve_student", student_id: studentId })
+                .then(res => {
+                    if (res.data.status === "success") {
+                        showMessage(`Student "${username}" has been approved successfully!`, "success");
+                        loadPendingStudents();
+                    } else {
+                        showMessage("Error: " + res.data.message, "error");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    showMessage("Failed to approve student", "error");
+                });
+        }
+
+        function rejectStudent(studentId, username) {
+            if (!confirm(`Reject student "${username}"? This will permanently delete their registration.`)) {
+                return;
+            }
+
+            axios.post(baseApi, { action: "reject_student", student_id: studentId })
+                .then(res => {
+                    if (res.data.status === "success") {
+                        showMessage(`Student "${username}" has been rejected and removed.`, "success");
+                        loadPendingStudents();
+                    } else {
+                        showMessage("Error: " + res.data.message, "error");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    showMessage("Failed to reject student", "error");
+                });
+        }
+
+        function logout() {
+            axios.post(baseApi, { action: "logout" })
+                .then(() => {
+                    window.location.href = "index.html";
+                })
+                .catch(err => {
+                    console.error(err);
+                    window.location.href = "index.html";
+                });
+        }
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById("message");
+            messageEl.textContent = text;
+            messageEl.className = "message " + type;
+            messageEl.style.display = "block";
+
+            setTimeout(() => {
+                messageEl.style.display = "none";
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
