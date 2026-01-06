@@ -92,12 +92,15 @@ if (loginForm) {
                 logMsg.style.display = "block";
 
                 if (res.data.status === "success" && res.data.user) {
+                    const role = res.data.user.role_name.toLowerCase();
                     // Redirect based on role
                     setTimeout(() => {
-                        if (res.data.user.role_name === "manager") {
-                            window.location.href = "manager_dashboard.html";
-                        } else if (res.data.user.role_name === "student") {
-                            window.location.href = "student_dashboard.html";
+                        if (role === "admin") {
+                            window.location.href = "html/admin/dashboard.html";
+                        } else if (role === "manager") {
+                            window.location.href = "html/manager/dashboard.html";
+                        } else if (role === "student") {
+                            window.location.href = "html/student/dashboard.html";
                         }
                     }, 1000);
                 }

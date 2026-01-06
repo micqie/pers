@@ -3,7 +3,7 @@ session_start();
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 
-include "db.php"; // your PDO connection
+include "db.php";
 
 $input = json_decode(file_get_contents("php://input"), true);
 $action = $input['action'] ?? $_GET['action'] ?? '';
@@ -20,7 +20,6 @@ switch ($action) {
             break;
         }
 
-        // Validate email format
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             echo json_encode(["status" => "error", "message" => "Invalid email format"]);
             break;
@@ -28,24 +27,25 @@ switch ($action) {
 
         $hashed = password_hash($password, PASSWORD_DEFAULT);
 
-        // New registrations are always students (role_id = 4) and pending approval (is_approved = 0)
-        $stmt = $pdo->prepare("INSERT INTO tbl_users (username, email, password, role_id, is_approved) VALUES (?, ?, ?, 4, 0)");
+        // Map to current schema: user table, role_id=2 (Student), status_id=3 (Pending)
+        $stmt = $pdo->prepare("
+            INSERT INTO user (
+                role_id,
+                first_name,
+                mid_name,
+                last_name,
+                suffix,
+                email,
+                password,
+                address,
+                contact_num,
+                status_id
+            ) VALUES (2, ?, NULL, 'Student', NULL, ?, ?, 'N/A', '0000000000', 3)
+        ");
+
         try {
             $stmt->execute([$username, $email, $hashed]);
-            $user_id = $pdo->lastInsertId();
-
-            // Create default unpaid transaction for the new student
-            // Default amount can be set - using 0.00 as default, or you can configure it
-            $default_amount = 0.00; // You can change this to a fixed registration fee
-            $stmt_transaction = $pdo->prepare("INSERT INTO tbl_transaction (user_id, amount, description) VALUES (?, ?, ?)");
-            $stmt_transaction->execute([$user_id, $default_amount, "Registration payment"]);
-            $transaction_id = $pdo->lastInsertId();
-
-            // Create status record with unpaid status (status_type_id = 2 for unpaid)
-            $stmt_status = $pdo->prepare("INSERT INTO tbl_status (transaction_id, status_type_id, notes) VALUES (?, 2, ?)");
-            $stmt_status->execute([$transaction_id, "Pending payment"]);
-
-            echo json_encode(["status" => "success", "message" => "Registration successful! Please wait for manager approval before logging in."]);
+            echo json_encode(["status" => "success", "message" => "Registration successful! Please wait for approval before logging in."]);
         } catch (PDOException $e) {
             if ($e->getCode() == 23000) {
                 echo json_encode(["status" => "error", "message" => "Username or email already exists"]);
@@ -70,41 +70,41 @@ switch ($action) {
             break;
         }
 
-        // Join with tbl_role to get role_name - login with email only
+        // Join with role to get role_name - login with email only
         $stmt = $pdo->prepare("
             SELECT u.*, r.role_name
-            FROM tbl_users u
-            INNER JOIN tbl_role r ON u.role_id = r.id
+            FROM user u
+            INNER JOIN role r ON u.role_id = r.role_id
             WHERE u.email = ?
         ");
         $stmt->execute([$email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user && password_verify($password, $user['password'])) {
-            // Check if account is approved for students
-            if ($user['is_approved'] == 0 && $user['role_name'] == 'student') {
+            // Check if account is approved for students using status_id (3 = Pending)
+            if ($user['status_id'] == 3 && strtolower($user['role_name']) == 'student') {
                 echo json_encode(["status" => "error", "message" => "Your account is pending approval. Please wait for manager approval."]);
                 break;
             }
 
             // Set session
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['username'] = $user['username'];
+            $_SESSION['user_id'] = $user['user_id'];
+            $_SESSION['username'] = $user['first_name'];
             $_SESSION['email'] = $user['email'];
             $_SESSION['role_id'] = $user['role_id'];
             $_SESSION['role_name'] = $user['role_name'];
-            $_SESSION['is_approved'] = $user['is_approved'];
+            $_SESSION['is_approved'] = $user['status_id'] != 3 ? 1 : 0;
 
             echo json_encode([
                 "status" => "success",
                 "message" => "Login successful",
                 "user" => [
-                    "id" => $user['id'],
-                    "username" => $user['username'],
+                    "id" => $user['user_id'],
+                    "username" => $user['first_name'],
                     "email" => $user['email'],
                     "role_id" => $user['role_id'],
                     "role_name" => $user['role_name'],
-                    "is_approved" => $user['is_approved']
+                    "is_approved" => $user['status_id'] != 3 ? 1 : 0
                 ]
             ]);
         } else {
@@ -123,31 +123,24 @@ switch ($action) {
         break;
 
     case "get_pending_students":
-        // Check if user is logged in as manager
-        if (!isset($_SESSION['role_name']) || $_SESSION['role_name'] != 'manager') {
+        // Check if user is logged in as manager (or admin as fallback)
+        if (!isset($_SESSION['role_name']) || !in_array(strtolower($_SESSION['role_name']), ['manager', 'admin'])) {
             echo json_encode(["status" => "error", "message" => "Unauthorized access"]);
             break;
         }
 
-        // Get pending students with role information and payment status
+        // Get pending students with role information (status_id = 3 Pending)
         $stmt = $pdo->prepare("
             SELECT
-                u.id,
-                u.username,
+                u.user_id,
+                u.first_name,
                 u.email,
                 u.created_at,
                 r.role_name,
-                t.id as transaction_id,
-                t.amount as transaction_amount,
-                s.status_type_id,
-                s.notes as payment_notes,
-                COALESCE(stt.status_name, 'unpaid') as payment_status
-            FROM tbl_users u
-            INNER JOIN tbl_role r ON u.role_id = r.id
-            LEFT JOIN tbl_transaction t ON t.user_id = u.id
-            LEFT JOIN tbl_status s ON s.transaction_id = t.id
-            LEFT JOIN tbl_status_type stt ON stt.id = s.status_type_id
-            WHERE r.role_name = 'student' AND u.is_approved = 0
+                u.status_id
+            FROM user u
+            INNER JOIN role r ON u.role_id = r.role_id
+            WHERE r.role_name = 'Student' AND u.status_id = 3
             ORDER BY u.created_at DESC
         ");
         $stmt->execute();
@@ -156,18 +149,18 @@ switch ($action) {
         // Process to handle multiple transactions - get the latest one for each student
         $students = [];
         foreach ($students_raw as $row) {
-            $user_id = $row['id'];
+            $user_id = $row['user_id'];
             if (!isset($students[$user_id])) {
                 $students[$user_id] = [
-                    'id' => $row['id'],
-                    'username' => $row['username'],
+                    'id' => $row['user_id'],
+                    'username' => $row['first_name'],
                     'email' => $row['email'],
                     'created_at' => $row['created_at'],
                     'role_name' => $row['role_name'],
-                    'payment_status' => $row['payment_status'] ?? 'unpaid',
-                    'payment_status_id' => $row['status_type_id'] ?? 2,
-                    'transaction_amount' => $row['transaction_amount'] ?? 0.00,
-                    'payment_notes' => $row['payment_notes'] ?? null
+                    'payment_status' => 'pending',
+                    'payment_status_id' => $row['status_id'],
+                    'transaction_amount' => 0.00,
+                    'payment_notes' => null
                 ];
             }
         }
@@ -177,8 +170,8 @@ switch ($action) {
         break;
 
     case "approve_student":
-        // Check if user is logged in as manager
-        if (!isset($_SESSION['role_name']) || $_SESSION['role_name'] != 'manager') {
+        // Check if user is logged in as manager (or admin as fallback)
+        if (!isset($_SESSION['role_name']) || !in_array(strtolower($_SESSION['role_name']), ['manager', 'admin'])) {
             echo json_encode(["status" => "error", "message" => "Unauthorized access"]);
             break;
         }
@@ -191,10 +184,10 @@ switch ($action) {
 
         // Verify the user is a student before approving
         $stmt = $pdo->prepare("
-            UPDATE tbl_users u
-            INNER JOIN tbl_role r ON u.role_id = r.id
-            SET u.is_approved = 1
-            WHERE u.id = ? AND r.role_name = 'student'
+            UPDATE user u
+            INNER JOIN role r ON u.role_id = r.role_id
+            SET u.status_id = 4
+            WHERE u.user_id = ? AND r.role_name = 'Student'
         ");
         $stmt->execute([$student_id]);
 
@@ -206,8 +199,8 @@ switch ($action) {
         break;
 
     case "reject_student":
-        // Check if user is logged in as manager
-        if (!isset($_SESSION['role_name']) || $_SESSION['role_name'] != 'manager') {
+        // Check if user is logged in as manager (or admin as fallback)
+        if (!isset($_SESSION['role_name']) || !in_array(strtolower($_SESSION['role_name']), ['manager', 'admin'])) {
             echo json_encode(["status" => "error", "message" => "Unauthorized access"]);
             break;
         }
@@ -220,9 +213,9 @@ switch ($action) {
 
         // Delete pending student registration
         $stmt = $pdo->prepare("
-            DELETE u FROM tbl_users u
-            INNER JOIN tbl_role r ON u.role_id = r.id
-            WHERE u.id = ? AND r.role_name = 'student' AND u.is_approved = 0
+            DELETE u FROM user u
+            INNER JOIN role r ON u.role_id = r.role_id
+            WHERE u.user_id = ? AND r.role_name = 'Student' AND u.status_id = 3
         ");
         $stmt->execute([$student_id]);
 
@@ -249,6 +242,103 @@ switch ($action) {
         } else {
             echo json_encode(["status" => "error", "message" => "Not logged in"]);
         }
+        break;
+
+    case "admin_list_users":
+        if (!isset($_SESSION['role_name']) || strtolower($_SESSION['role_name']) !== 'admin') {
+            echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+            break;
+        }
+        $stmt = $pdo->query("
+            SELECT u.user_id,
+                   CONCAT(u.first_name, ' ', u.last_name) AS name,
+                   u.email,
+                   r.role_name,
+                   s.status_name
+            FROM user u
+            INNER JOIN role r ON u.role_id = r.role_id
+            LEFT JOIN status s ON u.status_id = s.status_id
+            ORDER BY u.created_at DESC
+            LIMIT 100
+        ");
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(["status" => "success", "users" => $users]);
+        break;
+
+    case "admin_list_payments":
+        if (!isset($_SESSION['role_name']) || strtolower($_SESSION['role_name']) !== 'admin') {
+            echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+            break;
+        }
+        $stmt = $pdo->query("
+            SELECT payment_id,
+                   enrollment_id,
+                   amount,
+                   status,
+                   payment_date
+            FROM payment
+            ORDER BY payment_date DESC
+            LIMIT 50
+        ");
+        $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(["status" => "success", "payments" => $payments]);
+        break;
+
+    case "admin_list_vehicles":
+        if (!isset($_SESSION['role_name']) || strtolower($_SESSION['role_name']) !== 'admin') {
+            echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+            break;
+        }
+        $stmt = $pdo->query("
+            SELECT v.vehicle_id,
+                   v.model,
+                   v.plate_number,
+                   v.transmission_type,
+                   s.status_name
+            FROM vehicle v
+            LEFT JOIN status s ON v.status_id = s.status_id
+            ORDER BY v.created_at DESC
+        ");
+        $vehicles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(["status" => "success", "vehicles" => $vehicles]);
+        break;
+
+    case "admin_list_audit":
+        if (!isset($_SESSION['role_name']) || strtolower($_SESSION['role_name']) !== 'admin') {
+            echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+            break;
+        }
+        $stmt = $pdo->query("
+            SELECT a.audit_id,
+                   a.table_name,
+                   a.action,
+                   a.created_at,
+                   u.email AS user_email
+            FROM audit_log a
+            LEFT JOIN user u ON a.user_id = u.user_id
+            ORDER BY a.created_at DESC
+            LIMIT 50
+        ");
+        $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(["status" => "success", "logs" => $logs]);
+        break;
+
+    case "admin_list_courses":
+        if (!isset($_SESSION['role_name']) || strtolower($_SESSION['role_name']) !== 'admin') {
+            echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+            break;
+        }
+        $stmt = $pdo->query("
+            SELECT driving_class_id,
+                   class_name,
+                   duration_hours,
+                   fee,
+                   is_active
+            FROM driving_class
+            ORDER BY created_at DESC
+        ");
+        $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(["status" => "success", "courses" => $courses]);
         break;
 
     default:
