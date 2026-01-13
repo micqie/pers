@@ -121,26 +121,7 @@ body.dashboard-body {
     gap: 16px;
 }
 
-.top-nav-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1.5px solid #d1d5db;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    background: transparent;
-    color: #6b7280;
-    font-size: 18px;
-}
 
-.top-nav-icon:hover {
-    border-color: #2563eb;
-    color: #2563eb;
-    background: #eff6ff;
-}
 
 .top-nav-icon svg {
     width: 20px;

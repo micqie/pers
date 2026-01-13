@@ -6,23 +6,32 @@
     <title>Admin · Audit Logs | PERS</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/mode.css">
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="../../js/admin_audit.js" defer></script>
+    <script src="../../js/mode.js" defer></script>
+    <link rel="icon" href="../../logo/apple-touch-icon.png" type="image/x-icon" />
 </head>
 <body class="dashboard-body">
     <div class="dashboard-shell">
         <aside class="sidebar">
             <div class="brand">
-                <div class="dot"></div>
-                <span>PERS</span>
+                <span style="margin-left: 45px; margin-top: 10px; font-size: 40px;" >
+                    <span style="color: #D38200;">P</span>
+                    <span style="color: white;">E</span>
+                    <span style="color: #D38200;">R</span>
+                    <span style="color: white;">S</span>
+                </span>
+
             </div>
             <nav>
                 <a href="dashboard.html">Dashboard</a>
                 <div class="section-label">Management</div>
-                <a href="users.html">Users & Roles</a>
-                <a href="financials.html">Financials & Reports</a>
-                <a href="courses.html">Course & Modules</a>
-                <a href="vehicles.html">Vehicles & Maintenance</a>
+                <a href="users.html">Users</a>
+                <a href="financials.html">Financials</a>
+                <a href="reports.html">Reports</a>
+                <a href="courses.html">Courses</a>
+                <a href="vehicles.html">Vehicles</a>
                 <a class="active" href="audit.html">Audit Logs</a>
                 <div class="section-label">Account</div>
                 <a href="#" onclick="logout(); return false;">Logout</a>
@@ -59,7 +68,7 @@
                         <thead>
                             <tr>
                                 <th>When</th>
-                                <th>Table</th>
+                                <th>Area</th>
                                 <th>Action</th>
                                 <th>User</th>
                             </tr>
@@ -73,6 +82,11 @@
                 </section>
             </div>
         </main>
+    </div>
+    <div class="dark-mode-toggle">
+        <button id="darkModeToggle" class="toggle-btn" aria-label="Toggle dark mode">
+            <span class="toggle-icon"></span>
+        </button>
     </div>
 </body>
 </html>

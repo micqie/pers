@@ -1,0 +1,201 @@
+/* Dark mode toggle button styles - Minimal floating button */
+.dark-mode-toggle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+}
+
+.toggle-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.toggle-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
+.toggle-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.toggle-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.toggle-text {
+  display: none;
+}
+
+/* Dark mode button styles */
+body.dark-mode .toggle-btn {
+  background: #1f2937;
+  color: #fbbf24;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .toggle-btn:hover {
+  background: #374151;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Dark mode styles for dashboard */
+body.dark-mode.dashboard-body {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+body.dark-mode .dashboard-shell {
+  background-color: #0f172a;
+}
+
+/* Sidebar dark mode */
+body.dark-mode .sidebar {
+  background: #0a1629;
+  border-right: 1px solid #1e293b;
+}
+
+body.dark-mode .sidebar nav a {
+  color: #cbd5e1;
+}
+
+body.dark-mode .sidebar nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+body.dark-mode .sidebar nav a.active {
+  background: #1e3a5f;
+  color: #ffffff;
+}
+
+body.dark-mode .sidebar .section-label {
+  color: #64748b;
+}
+
+/* Top navigation dark mode */
+body.dark-mode .top-nav {
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .top-nav-title {
+  color: #f1f5f9;
+}
+
+body.dark-mode .top-nav-line {
+  background: #3b82f6;
+}
+
+body.dark-mode .top-nav-icon {
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+body.dark-mode .top-nav-icon:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  background: rgba(59, 130, 246, 0.1);
+}
+
+/* Cards dark mode */
+body.dark-mode .card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .card h2 {
+  color: #f1f5f9;
+}
+
+body.dark-mode .kpi-value {
+  color: #f8fafc;
+}
+
+body.dark-mode .kpi-subtext {
+  color: #94a3b8;
+}
+
+body.dark-mode .muted {
+  color: #94a3b8;
+}
+
+/* Tables dark mode */
+body.dark-mode .table th {
+  color: #94a3b8;
+  border-bottom-color: #334155;
+}
+
+body.dark-mode .table td {
+  color: #e2e8f0;
+}
+
+body.dark-mode .table tr + tr td {
+  border-top-color: #334155;
+}
+
+/* Lists dark mode */
+body.dark-mode .list-item {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+body.dark-mode .meta small {
+  color: #94a3b8;
+}
+
+/* Pills dark mode */
+body.dark-mode .pill.success {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+body.dark-mode .pill.warn {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+body.dark-mode .pill.info {
+  background: rgba(37, 99, 235, 0.2);
+  color: #60a5fa;
+}
+
+/* Topbar dark mode */
+body.dark-mode .topbar h1 {
+  color: #f1f5f9;
+}
+
+/* Buttons dark mode */
+body.dark-mode .btn-ghost {
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+body.dark-mode .btn-ghost:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
